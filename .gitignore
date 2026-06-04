@@ -1,0 +1,14 @@
+# OS files
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Editor
+.vscode/
+*.swp
+
+# Sensitive — never commit real config keys
+# (config.js contains placeholder values only — safe to commit)
+
+# Zip deliverable (too large for git)
+*.zip

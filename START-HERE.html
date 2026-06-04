@@ -1,0 +1,771 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>HSE Accident Reporter Pro — Setup Wizard</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root{
+      --blue:#0277BD;--blue-mid:#0396D6;--blue-light:#03A9F4;--blue-pale:#EFF6FF;
+      --green:#0A7F49;--green-pale:#ECFDF5;
+      --red:#DC2626;--amber:#D97706;
+      --navy:#0F1C2E;
+      --grey-900:#111827;--grey-700:#374151;--grey-500:#6B7280;
+      --grey-300:#D1D5DB;--grey-100:#F3F4F6;--grey-50:#F9FAFB;
+      --white:#fff;
+      --shadow:0 4px 6px -1px rgba(0,0,0,.08),0 2px 4px rgba(0,0,0,.04);
+      --shadow-lg:0 10px 25px rgba(0,0,0,.12);
+      --radius:14px;--radius-sm:9px;
+    }
+    *{box-sizing:border-box;margin:0;padding:0}
+    body{font-family:'Inter',system-ui,sans-serif;background:#EEF2F7;color:var(--grey-700);min-height:100vh;-webkit-font-smoothing:antialiased}
+
+    /* ── Progress bar ───────────────────────────────────── */
+    .progress-wrap{
+      background:var(--white);border-bottom:1px solid var(--grey-100);
+      padding:16px 20px;position:sticky;top:0;z-index:100;
+      box-shadow:0 2px 8px rgba(0,0,0,.06);
+    }
+    .progress-inner{max-width:680px;margin:0 auto}
+    .progress-brand{font-size:13px;font-weight:700;color:var(--blue);margin-bottom:12px;display:flex;align-items:center;gap:8px}
+    .progress-steps{display:flex;align-items:center;gap:0}
+    .ps{display:flex;align-items:center;gap:6px;flex:1}
+    .ps-dot{
+      width:28px;height:28px;border-radius:50%;flex-shrink:0;
+      display:flex;align-items:center;justify-content:center;
+      font-size:12px;font-weight:700;transition:all .3s;
+      border:2px solid var(--grey-300);color:var(--grey-400);background:var(--white);
+    }
+    .ps-dot.done{background:var(--green);border-color:var(--green);color:var(--white)}
+    .ps-dot.active{background:var(--blue);border-color:var(--blue);color:var(--white);box-shadow:0 0 0 3px rgba(3,169,244,.2)}
+    .ps-label{font-size:11px;font-weight:600;color:var(--grey-400);display:none}
+    @media(min-width:480px){.ps-label{display:block}}
+    .ps-label.active{color:var(--blue)}
+    .ps-label.done{color:var(--green)}
+    .ps-line{flex:1;height:2px;background:var(--grey-200);margin:0 4px;min-width:20px;transition:background .3s}
+    .ps-line.done{background:var(--green)}
+
+    /* ── Steps ──────────────────────────────────────────── */
+    .step{display:none;max-width:680px;margin:0 auto;padding:24px 20px 60px}
+    .step.active{display:block}
+
+    /* ── Cards ──────────────────────────────────────────── */
+    .card{background:var(--white);border-radius:var(--radius);padding:28px;box-shadow:var(--shadow);margin-bottom:16px;border:1px solid rgba(0,0,0,.04)}
+
+    /* ── Buttons ────────────────────────────────────────── */
+    .btn{
+      display:inline-flex;align-items:center;justify-content:center;gap:8px;
+      padding:14px 24px;border:none;border-radius:var(--radius-sm);
+      font-size:15px;font-weight:700;font-family:inherit;cursor:pointer;
+      transition:all .2s;text-decoration:none;
+    }
+    .btn-primary{background:linear-gradient(135deg,var(--blue),var(--blue-light));color:var(--white);box-shadow:0 4px 14px rgba(3,169,244,.4);width:100%;font-size:16px;padding:16px}
+    .btn-primary:hover{transform:translateY(-1px);box-shadow:0 6px 20px rgba(3,169,244,.5)}
+    .btn-green{background:linear-gradient(135deg,var(--green),#17A05D);color:var(--white);box-shadow:0 4px 14px rgba(10,127,73,.35);width:100%;font-size:16px;padding:16px}
+    .btn-green:hover{transform:translateY(-1px)}
+    .btn-ghost{background:var(--grey-100);color:var(--grey-700);border:1.5px solid var(--grey-200)}
+    .btn-ghost:hover{background:var(--grey-200)}
+    .btn-outline{background:var(--white);border:2px solid var(--blue);color:var(--blue);flex:1}
+    .btn-outline:hover{background:var(--blue-pale)}
+
+    /* ── Step 1: Welcome ────────────────────────────────── */
+    .welcome-hero{
+      background:linear-gradient(150deg,var(--navy) 0%,var(--blue) 60%,var(--blue-light) 100%);
+      border-radius:var(--radius);padding:40px 28px;text-align:center;margin-bottom:16px;
+      color:var(--white);position:relative;overflow:hidden;
+    }
+    .welcome-hero::before{content:'';position:absolute;inset:0;background:url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none'%3E%3Cg fill='%23ffffff' fill-opacity='0.04'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E")}
+    .welcome-badge{display:inline-block;background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.25);border-radius:20px;padding:5px 14px;font-size:12px;font-weight:600;margin-bottom:16px}
+    .welcome-hero h1{font-size:28px;font-weight:800;letter-spacing:-.4px;margin-bottom:10px}
+    .welcome-hero p{font-size:15px;opacity:.85;line-height:1.6;max-width:480px;margin:0 auto}
+    .what-you-get{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:16px}
+    @media(max-width:500px){.what-you-get{grid-template-columns:1fr}}
+    .get-card{background:var(--white);border-radius:var(--radius-sm);padding:16px;border:1.5px solid var(--grey-200);text-align:center}
+    .get-icon{font-size:28px;margin-bottom:8px}
+    .get-title{font-size:13px;font-weight:700;color:var(--grey-900);margin-bottom:4px}
+    .get-desc{font-size:11px;color:var(--grey-500);line-height:1.4}
+    .need-box{background:var(--blue-pale);border:1px solid #BFDBFE;border-radius:var(--radius-sm);padding:16px;margin-bottom:16px}
+    .need-box h3{font-size:13px;font-weight:700;color:var(--blue);margin-bottom:10px}
+    .need-item{display:flex;align-items:center;gap:10px;margin-bottom:8px;font-size:14px;color:var(--grey-700)}
+    .need-item:last-child{margin-bottom:0}
+    .need-check{width:22px;height:22px;border-radius:50%;background:var(--green);display:flex;align-items:center;justify-content:center;font-size:11px;color:var(--white);flex-shrink:0}
+    .time-badge{display:inline-flex;align-items:center;gap:6px;background:#FEF3C7;border:1px solid #FCD34D;border-radius:20px;padding:6px 14px;font-size:12px;font-weight:600;color:#92400E;margin-bottom:16px}
+
+    /* ── Step 2: Firebase ───────────────────────────────── */
+    .step-num{
+      width:36px;height:36px;border-radius:50%;background:var(--blue);color:var(--white);
+      display:flex;align-items:center;justify-content:center;font-size:15px;font-weight:800;
+      flex-shrink:0;box-shadow:0 2px 8px rgba(2,119,189,.3);
+    }
+    .firebase-step{display:flex;gap:14px;margin-bottom:18px;align-items:flex-start}
+    .fs-content h3{font-size:14px;font-weight:700;color:var(--grey-900);margin-bottom:4px}
+    .fs-content p{font-size:13px;color:var(--grey-600,#4B5563);line-height:1.5}
+    .fs-content .hint{font-size:11px;color:var(--grey-500);margin-top:3px;font-style:italic}
+    .connector{width:2px;height:16px;background:var(--grey-200);margin:2px 0 2px 17px}
+    .btn-firebase{
+      display:flex;align-items:center;gap:8px;
+      background:#FF6D00;color:var(--white);border:none;
+      border-radius:var(--radius-sm);padding:12px 20px;
+      font-size:14px;font-weight:700;cursor:pointer;font-family:inherit;
+      box-shadow:0 4px 12px rgba(255,109,0,.35);transition:all .2s;
+      text-decoration:none;
+    }
+    .btn-firebase:hover{transform:translateY(-1px);box-shadow:0 6px 18px rgba(255,109,0,.45)}
+    .confirm-check{display:flex;align-items:center;gap:10px;padding:14px;background:var(--grey-50);border:1.5px solid var(--grey-200);border-radius:var(--radius-sm);cursor:pointer;margin-bottom:16px;transition:border-color .15s}
+    .confirm-check:has(input:checked){background:#ECFDF5;border-color:#6EE7B7}
+    .confirm-check input{width:20px;height:20px;cursor:pointer;accent-color:var(--green)}
+    .confirm-check span{font-size:14px;font-weight:500;color:var(--grey-700)}
+
+    /* ── Step 3: Keys ───────────────────────────────────── */
+    .keys-intro{background:linear-gradient(135deg,#FEF3C7,#FFFBEB);border:1.5px solid #FCD34D;border-radius:var(--radius-sm);padding:14px 16px;margin-bottom:20px}
+    .keys-intro strong{color:#92400E;font-size:13px}
+    .keys-intro p{font-size:12px;color:#92400E;margin-top:3px;line-height:1.5}
+    .key-field{margin-bottom:14px}
+    .key-field-label{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px}
+    .key-field-label strong{font-size:12px;font-weight:700;color:var(--grey-700);text-transform:uppercase;letter-spacing:.3px}
+    .key-field-label .key-hint{font-size:11px;color:var(--grey-500);font-weight:500}
+    .key-input-wrap{position:relative}
+    .key-input{
+      width:100%;padding:11px 40px 11px 14px;
+      border:1.5px solid var(--grey-300);border-radius:var(--radius-sm);
+      font-size:13px;font-family:'Courier New',monospace;color:var(--grey-900);
+      background:var(--grey-50);transition:all .15s;
+    }
+    .key-input:focus{outline:none;border-color:var(--blue-light);background:var(--white);box-shadow:0 0 0 3px rgba(3,169,244,.1)}
+    .key-input.valid{border-color:var(--green);background:#F0FDF4}
+    .key-input.invalid{border-color:var(--red);background:#FEF2F2}
+    .key-status{position:absolute;right:12px;top:50%;transform:translateY(-50%);font-size:16px}
+    .where-hint{font-size:11px;color:var(--grey-500);margin-top:4px;display:flex;align-items:center;gap:4px}
+    .where-hint button{background:none;border:none;color:var(--blue);font-size:11px;cursor:pointer;font-family:inherit;padding:0;text-decoration:underline}
+
+    /* Hint popup */
+    .hint-popup{
+      display:none;background:var(--navy);color:var(--white);
+      border-radius:var(--radius-sm);padding:12px 14px;
+      font-size:12px;line-height:1.5;margin-top:6px;
+      position:relative;
+    }
+    .hint-popup.open{display:block}
+    .hint-popup::before{content:'▲';position:absolute;top:-8px;left:16px;font-size:8px;color:var(--navy)}
+
+    /* Paste helper */
+    .paste-box{
+      background:#F0FDF4;border:1.5px solid #A7F3D0;border-radius:var(--radius-sm);
+      padding:14px 16px;margin-bottom:16px;
+    }
+    .paste-box h4{font-size:13px;font-weight:700;color:var(--green);margin-bottom:8px}
+    .paste-box p{font-size:12px;color:var(--grey-700);line-height:1.5}
+    .paste-box textarea{
+      width:100%;margin-top:8px;padding:10px;height:80px;
+      border:1.5px solid #A7F3D0;border-radius:6px;font-family:'Courier New',monospace;
+      font-size:11px;resize:none;color:var(--grey-700);background:var(--white);
+    }
+    .paste-box textarea:focus{outline:none;border-color:var(--green)}
+    .btn-parse{margin-top:8px;padding:8px 16px;background:var(--green);color:var(--white);border:none;border-radius:6px;font-size:12px;font-weight:700;cursor:pointer;font-family:inherit}
+
+    /* ── Step 4: Done ───────────────────────────────────── */
+    .done-hero{
+      background:linear-gradient(135deg,#064E3B,var(--green),#17A05D);
+      border-radius:var(--radius);padding:36px 24px;text-align:center;color:var(--white);margin-bottom:16px;
+    }
+    .done-ring{width:76px;height:76px;border-radius:50%;background:rgba(255,255,255,.2);border:3px solid rgba(255,255,255,.4);display:flex;align-items:center;justify-content:center;font-size:34px;margin:0 auto 16px}
+    .done-hero h2{font-size:26px;font-weight:800;margin-bottom:8px}
+    .done-hero p{font-size:14px;opacity:.85;line-height:1.5}
+    .app-launch-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:16px}
+    @media(max-width:480px){.app-launch-grid{grid-template-columns:1fr}}
+    .launch-card{
+      background:var(--white);border-radius:var(--radius);padding:20px;
+      border:1.5px solid var(--grey-200);text-align:center;text-decoration:none;
+      transition:all .2s;display:block;
+    }
+    .launch-card:hover{border-color:var(--blue-light);transform:translateY(-2px);box-shadow:var(--shadow-lg)}
+    .launch-icon{font-size:36px;margin-bottom:10px}
+    .launch-title{font-size:15px;font-weight:700;color:var(--grey-900);margin-bottom:4px}
+    .launch-desc{font-size:12px;color:var(--grey-500)}
+    .launch-badge{display:inline-block;margin-top:8px;background:var(--blue-pale);color:var(--blue);border-radius:10px;padding:3px 10px;font-size:11px;font-weight:600}
+    .next-steps{background:var(--grey-50);border-radius:var(--radius-sm);padding:16px;margin-bottom:16px}
+    .next-steps h3{font-size:13px;font-weight:700;color:var(--grey-900);margin-bottom:10px}
+    .next-step-item{display:flex;gap:12px;align-items:flex-start;margin-bottom:10px;font-size:13px;color:var(--grey-700)}
+    .next-step-num{width:22px;height:22px;border-radius:50%;background:var(--blue);color:var(--white);font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:1px}
+    .download-config{
+      background:var(--white);border:2px dashed var(--grey-300);border-radius:var(--radius-sm);
+      padding:14px 16px;text-align:center;cursor:pointer;transition:all .15s;
+    }
+    .download-config:hover{border-color:var(--blue-light);background:var(--blue-pale)}
+    .download-config h4{font-size:13px;font-weight:700;color:var(--grey-900);margin-bottom:3px}
+    .download-config p{font-size:11px;color:var(--grey-500)}
+
+    /* ── Error banner ───────────────────────────────────── */
+    .error-banner{background:#FEF2F2;border:1.5px solid #FECACA;border-radius:var(--radius-sm);padding:12px 14px;margin-bottom:14px;font-size:13px;color:var(--red);display:none}
+    .error-banner.visible{display:block}
+
+    /* ── Toast ──────────────────────────────────────────── */
+    #toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(16px);background:var(--grey-900);color:var(--white);padding:10px 20px;border-radius:20px;font-size:13px;font-weight:500;z-index:1000;opacity:0;transition:all .25s;pointer-events:none;box-shadow:0 4px 20px rgba(0,0,0,.3)}
+    #toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+    /* ── Responsive ─────────────────────────────────────── */
+    @media(max-width:600px){
+      .card{padding:18px}
+      .welcome-hero{padding:28px 18px}
+      .welcome-hero h1{font-size:22px}
+    }
+    .spinner{display:inline-block;width:18px;height:18px;border:2px solid rgba(255,255,255,.35);border-top-color:var(--white);border-radius:50%;animation:spin .65s linear infinite;vertical-align:middle;margin-right:6px}
+    @keyframes spin{to{transform:rotate(360deg)}}
+  </style>
+</head>
+<body>
+
+<!-- PROGRESS BAR -->
+<div class="progress-wrap">
+  <div class="progress-inner">
+    <div class="progress-brand">🦺 HSE Accident Reporter Pro — Setup Wizard</div>
+    <div class="progress-steps">
+      <div class="ps">
+        <div class="ps-dot active" id="dot-1">1</div>
+        <div class="ps-label active" id="lbl-1">Welcome</div>
+      </div>
+      <div class="ps-line" id="line-1"></div>
+      <div class="ps">
+        <div class="ps-dot" id="dot-2">2</div>
+        <div class="ps-label" id="lbl-2">Firebase</div>
+      </div>
+      <div class="ps-line" id="line-2"></div>
+      <div class="ps">
+        <div class="ps-dot" id="dot-3">3</div>
+        <div class="ps-label" id="lbl-3">Your Keys</div>
+      </div>
+      <div class="ps-line" id="line-3"></div>
+      <div class="ps">
+        <div class="ps-dot" id="dot-4">4</div>
+        <div class="ps-label" id="lbl-4">Launch</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════ STEP 1: WELCOME ══════════════════════ -->
+<div id="step-1" class="step active">
+
+  <div class="welcome-hero">
+    <div class="welcome-badge">HSEDocsPro.com · Digital Download</div>
+    <h1>Welcome to HSE Accident Reporter Pro</h1>
+    <p>This wizard will set up your accident reporting system in under 5 minutes — no technical knowledge needed.</p>
+  </div>
+
+  <div class="time-badge">⏱ Takes about 5 minutes · No coding · 100% Free to run</div>
+
+  <div class="what-you-get">
+    <div class="get-card">
+      <div class="get-icon">📱</div>
+      <div class="get-title">Officer Mobile App</div>
+      <div class="get-desc">Field officers fill reports on their phone — anywhere, even offline</div>
+    </div>
+    <div class="get-card">
+      <div class="get-icon">💻</div>
+      <div class="get-title">Manager Dashboard</div>
+      <div class="get-desc">See every report live on your laptop, with full details and photos</div>
+    </div>
+    <div class="get-card">
+      <div class="get-icon">☁️</div>
+      <div class="get-title">Firebase Cloud</div>
+      <div class="get-desc">Your own private cloud storage — free forever, your data only</div>
+    </div>
+    <div class="get-card">
+      <div class="get-icon">📄</div>
+      <div class="get-title">PDF & Excel Export</div>
+      <div class="get-desc">Export any report as PDF, or all reports as an Excel spreadsheet</div>
+    </div>
+  </div>
+
+  <div class="need-box">
+    <h3>What you need before starting</h3>
+    <div class="need-item"><div class="need-check">✓</div><span>A <strong>Google account</strong> (Gmail) — create one free at google.com if you don't have one</span></div>
+    <div class="need-item"><div class="need-check">✓</div><span><strong>5 minutes</strong> of time — this wizard walks you through every click</span></div>
+    <div class="need-item"><div class="need-check">✓</div><span>This page open — follow along, step by step</span></div>
+  </div>
+
+  <div class="card" style="text-align:center;padding:20px">
+    <p style="font-size:14px;color:var(--grey-500);margin-bottom:16px">No monthly fees. No server to manage. Your data stays in YOUR account.</p>
+    <button class="btn btn-primary" onclick="goStep(2)">Let's Get Started →</button>
+  </div>
+
+</div>
+
+<!-- ══════════════════════ STEP 2: FIREBASE ══════════════════════ -->
+<div id="step-2" class="step">
+
+  <div class="card">
+    <h2 style="font-size:20px;font-weight:800;color:var(--grey-900);margin-bottom:6px">Step 1 of 2 — Create Your Firebase Project</h2>
+    <p style="font-size:14px;color:var(--grey-500);margin-bottom:20px">Firebase is Google's free cloud platform. Follow these steps in your browser.</p>
+
+    <div style="margin-bottom:16px">
+      <a href="https://console.firebase.google.com" target="_blank" class="btn-firebase">
+        🔥 Open Firebase Console
+      </a>
+      <p style="font-size:11px;color:var(--grey-400);margin-top:8px;text-align:center">Opens in a new tab — come back here after each step</p>
+    </div>
+
+    <div class="firebase-step">
+      <div class="step-num">1</div>
+      <div class="fs-content">
+        <h3>Sign in with Google</h3>
+        <p>Use your Gmail account to sign in. If you don't have one, click "Create account" — it's free.</p>
+      </div>
+    </div>
+    <div class="connector"></div>
+
+    <div class="firebase-step">
+      <div class="step-num">2</div>
+      <div class="fs-content">
+        <h3>Click "Add project"</h3>
+        <p>Type a name for your project — e.g. <strong>"My Company HSE"</strong> — then click Continue.</p>
+        <p class="hint">Tip: Turn OFF Google Analytics when asked (you don't need it). Then click "Create project".</p>
+      </div>
+    </div>
+    <div class="connector"></div>
+
+    <div class="firebase-step">
+      <div class="step-num">3</div>
+      <div class="fs-content">
+        <h3>Enable Firestore Database</h3>
+        <p>In the <strong>left sidebar</strong>, scroll down to <strong>"Product categories"</strong> → click <strong>"Databases and storage"</strong> to expand it → click <strong>"Firestore"</strong>.</p>
+        <p>Then click <strong>"Create database"</strong> → select <strong>"Start in production mode"</strong> → Next → choose your nearest location → <strong>Done</strong>.</p>
+        <p class="hint">Tip: You can also type "Firestore" in the search box at the top of the left sidebar.</p>
+      </div>
+    </div>
+    <div class="connector"></div>
+
+    <div class="firebase-step">
+      <div class="step-num">4</div>
+      <div class="fs-content">
+        <h3>Enable Storage <span style="background:#FEF3C7;color:#92400E;font-size:11px;padding:2px 8px;border-radius:10px;font-weight:700;margin-left:4px">Requires free upgrade</span></h3>
+        <p>In the left sidebar → <strong>"Databases and storage"</strong> → <strong>"Storage"</strong>.</p>
+        <p>You will see <em>"To use Storage, upgrade your project's pricing plan"</em> — click <strong>"Upgrade project"</strong> and follow the steps to switch to the <strong>Blaze (pay-as-you-go)</strong> plan. You will need to add a credit card, but <strong>you will NOT be charged</strong> — the Blaze plan includes a free quota that covers all typical HSE report usage.</p>
+        <p>After upgrading, come back to Storage → click <strong>"Get started"</strong> → Next → <strong>Done</strong>.</p>
+        <p class="hint">Why free? Firebase gives 5 GB of free storage on Blaze. 30 reports/month with 5 photos each = roughly 150 MB/month — well within the free limit.</p>
+      </div>
+    </div>
+    <div class="connector"></div>
+
+    <div class="firebase-step">
+      <div class="step-num">5</div>
+      <div class="fs-content">
+        <h3>Enable Authentication</h3>
+        <p>In the left sidebar → <strong>"Product categories"</strong> → click <strong>"Security"</strong> to expand it → click <strong>"Authentication"</strong>.</p>
+        <p>Click <strong>"Get started"</strong> → click <strong>"Email/Password"</strong> in the provider list → toggle <strong>"Enable"</strong> to ON → click <strong>"Save"</strong>.</p>
+        <p class="hint">Tip: You can also search for "Authentication" using the search box at the top of the left sidebar.</p>
+      </div>
+    </div>
+    <div class="connector"></div>
+
+    <div class="firebase-step">
+      <div class="step-num">6</div>
+      <div class="fs-content">
+        <h3>Get your config keys</h3>
+        <p>In the left sidebar → click <strong>"Settings"</strong> (the gear icon near the top) → select <strong>"Project settings"</strong>.</p>
+        <p>Scroll down to the <strong>"Your apps"</strong> section → click the <strong>Web icon</strong> (it looks like <code>&lt;/&gt;</code> — labelled "Add Firebase to your web app").</p>
+        <p>Enter any nickname (e.g. <strong>"HSE App"</strong>) → click <strong>"Register app"</strong>.</p>
+        <p>You will see a <code>firebaseConfig</code> block — <strong>copy all the values</strong> inside it. You'll paste them in the next step.</p>
+        <p class="hint">The config block looks like: apiKey: "AIzaSy...", authDomain: "...", projectId: "...", etc.</p>
+      </div>
+    </div>
+
+  </div>
+
+  <div class="card">
+    <label class="confirm-check" id="confirm-label">
+      <input type="checkbox" id="firebase-done" onchange="checkFirebaseDone()">
+      <span>I've completed all 6 steps above and I have my Firebase config keys ready to paste</span>
+    </label>
+    <button class="btn btn-primary" id="btn-to-step3" onclick="goStep(3)" disabled style="opacity:.4;cursor:not-allowed">
+      Next: Paste My Keys →
+    </button>
+  </div>
+
+  <div style="text-align:center;margin-top:10px">
+    <button class="btn btn-ghost" onclick="goStep(1)" style="width:auto;padding:10px 20px;font-size:13px">← Back</button>
+  </div>
+
+</div>
+
+<!-- ══════════════════════ STEP 3: KEYS ══════════════════════ -->
+<div id="step-3" class="step">
+
+  <div class="card">
+    <h2 style="font-size:20px;font-weight:800;color:var(--grey-900);margin-bottom:6px">Step 2 of 2 — Paste Your Firebase Keys</h2>
+    <p style="font-size:14px;color:var(--grey-500);margin-bottom:16px">Copy each value from Firebase and paste it below. All 6 fields are required.</p>
+
+    <!-- Smart paste option -->
+    <div class="paste-box">
+      <h4>⚡ Quick Paste (Recommended)</h4>
+      <p>If you copied the entire <code>firebaseConfig</code> block from Firebase, paste it below and we'll fill all fields automatically:</p>
+      <textarea id="bulk-paste" placeholder="Paste entire firebaseConfig block here...
+Example:
+const firebaseConfig = {
+  apiKey: &quot;AIzaSyABC...&quot;,
+  authDomain: &quot;myproject.firebaseapp.com&quot;,
+  ...
+};"></textarea>
+      <button class="btn-parse" onclick="parseBulkPaste()">Extract Keys Automatically</button>
+    </div>
+
+    <p style="font-size:12px;color:var(--grey-400);text-align:center;margin-bottom:16px">— or enter each key manually below —</p>
+
+    <!-- API Key -->
+    <div class="key-field">
+      <div class="key-field-label">
+        <strong>API Key <span style="color:var(--red)">*</span></strong>
+        <span class="key-hint">Looks like: AIzaSyABC123...</span>
+      </div>
+      <div class="key-input-wrap">
+        <input type="text" class="key-input" id="k-apiKey" placeholder="AIzaSyABC123..." oninput="validateKey(this,'apiKey')">
+        <span class="key-status" id="s-apiKey"></span>
+      </div>
+      <div class="where-hint">📍 Found in: Firebase Console → Project Settings → Your apps → firebaseConfig → <code>apiKey</code></div>
+    </div>
+
+    <!-- Auth Domain -->
+    <div class="key-field">
+      <div class="key-field-label">
+        <strong>Auth Domain <span style="color:var(--red)">*</span></strong>
+        <span class="key-hint">Looks like: myproject.firebaseapp.com</span>
+      </div>
+      <div class="key-input-wrap">
+        <input type="text" class="key-input" id="k-authDomain" placeholder="myproject.firebaseapp.com" oninput="validateKey(this,'authDomain')">
+        <span class="key-status" id="s-authDomain"></span>
+      </div>
+      <div class="where-hint">📍 <code>authDomain</code> — usually your project ID + ".firebaseapp.com"</div>
+    </div>
+
+    <!-- Project ID -->
+    <div class="key-field">
+      <div class="key-field-label">
+        <strong>Project ID <span style="color:var(--red)">*</span></strong>
+        <span class="key-hint">Looks like: my-company-hse</span>
+      </div>
+      <div class="key-input-wrap">
+        <input type="text" class="key-input" id="k-projectId" placeholder="my-company-hse" oninput="validateKey(this,'projectId')">
+        <span class="key-status" id="s-projectId"></span>
+      </div>
+      <div class="where-hint">📍 <code>projectId</code> — the name you gave your Firebase project</div>
+    </div>
+
+    <!-- Storage Bucket -->
+    <div class="key-field">
+      <div class="key-field-label">
+        <strong>Storage Bucket <span style="color:var(--red)">*</span></strong>
+        <span class="key-hint">Looks like: myproject.appspot.com</span>
+      </div>
+      <div class="key-input-wrap">
+        <input type="text" class="key-input" id="k-storageBucket" placeholder="myproject.appspot.com" oninput="validateKey(this,'storageBucket')">
+        <span class="key-status" id="s-storageBucket"></span>
+      </div>
+      <div class="where-hint">📍 <code>storageBucket</code></div>
+    </div>
+
+    <!-- Messaging Sender ID -->
+    <div class="key-field">
+      <div class="key-field-label">
+        <strong>Messaging Sender ID <span style="color:var(--red)">*</span></strong>
+        <span class="key-hint">Looks like: 123456789012</span>
+      </div>
+      <div class="key-input-wrap">
+        <input type="text" class="key-input" id="k-messagingSenderId" placeholder="123456789012" oninput="validateKey(this,'messagingSenderId')">
+        <span class="key-status" id="s-messagingSenderId"></span>
+      </div>
+      <div class="where-hint">📍 <code>messagingSenderId</code></div>
+    </div>
+
+    <!-- App ID -->
+    <div class="key-field">
+      <div class="key-field-label">
+        <strong>App ID <span style="color:var(--red)">*</span></strong>
+        <span class="key-hint">Looks like: 1:123456789:web:abc123</span>
+      </div>
+      <div class="key-input-wrap">
+        <input type="text" class="key-input" id="k-appId" placeholder="1:123456789:web:abc123" oninput="validateKey(this,'appId')">
+        <span class="key-status" id="s-appId"></span>
+      </div>
+      <div class="where-hint">📍 <code>appId</code></div>
+    </div>
+
+    <div id="keys-error" class="error-banner">Please fill in all 6 fields before saving.</div>
+
+    <button class="btn btn-primary" id="btn-save-keys" onclick="saveKeys()">
+      Save Keys & Launch Apps →
+    </button>
+  </div>
+
+  <div style="text-align:center;margin-top:10px">
+    <button class="btn btn-ghost" onclick="goStep(2)" style="width:auto;padding:10px 20px;font-size:13px">← Back</button>
+  </div>
+
+</div>
+
+<!-- ══════════════════════ STEP 4: DONE ══════════════════════ -->
+<div id="step-4" class="step">
+
+  <div class="done-hero">
+    <div class="done-ring">✅</div>
+    <h2>You're All Set!</h2>
+    <p>Your HSE Accident Reporter Pro is ready to use.<br>Your Firebase project is connected and your keys are saved.</p>
+  </div>
+
+  <div class="card">
+    <h3 style="font-size:15px;font-weight:700;margin-bottom:14px;color:var(--grey-900)">Open Your Apps</h3>
+    <div class="app-launch-grid">
+      <a href="officer-app/index.html" class="launch-card">
+        <div class="launch-icon">📱</div>
+        <div class="launch-title">Officer App</div>
+        <div class="launch-desc">For field officers on their mobile phone</div>
+        <div class="launch-badge">Open on Phone</div>
+      </a>
+      <a href="manager-dashboard/index.html" class="launch-card">
+        <div class="launch-icon">💻</div>
+        <div class="launch-title">Manager Dashboard</div>
+        <div class="launch-desc">For the HSE Manager on laptop/desktop</div>
+        <div class="launch-badge">Open on Laptop</div>
+      </a>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="next-steps">
+      <h3>What to do next</h3>
+      <div class="next-step-item">
+        <div class="next-step-num">1</div>
+        <div><strong>Create user accounts:</strong> In Firebase Console → Authentication → Users → "Add user" — create one account for each officer, and one for the manager.</div>
+      </div>
+      <div class="next-step-item">
+        <div class="next-step-num">2</div>
+        <div><strong>Deploy security rules:</strong> In Firebase Console → Firestore → Rules tab — copy-paste the contents of <code>firebase-rules/firestore.rules</code> and click Publish. Do the same for Storage rules.</div>
+      </div>
+      <div class="next-step-item">
+        <div class="next-step-num">3</div>
+        <div><strong>Share the officer link</strong> with your field officers. They open <code>officer-app/index.html</code> on their phone and sign in with the account you created for them.</div>
+      </div>
+      <div class="next-step-item">
+        <div class="next-step-num">4</div>
+        <div><strong>Test it!</strong> Have one officer submit a test report — it should appear on the Manager Dashboard within seconds.</div>
+      </div>
+    </div>
+
+    <!-- Download config.js -->
+    <div class="download-config" onclick="downloadConfig()" id="dl-config">
+      <h4>⬇ Download config.js</h4>
+      <p>Save your configured keys as a file (good backup — replace the original config.js with this)</p>
+    </div>
+  </div>
+
+  <div class="card" style="text-align:center">
+    <p style="font-size:13px;color:var(--grey-500);margin-bottom:12px">Need help? Your setup guide PDF has detailed instructions with screenshots.</p>
+    <a href="docs/setup-guide.pdf" class="btn btn-ghost" style="width:auto;padding:10px 20px;font-size:13px;text-decoration:none">📄 Open Setup Guide PDF</a>
+    <p style="margin-top:12px;font-size:12px;color:var(--grey-400)">HSEDocsPro.com · ISO 45001 Ready</p>
+  </div>
+
+</div>
+
+<div id="toast"></div>
+
+<script>
+// ── State ─────────────────────────────────────────────────
+const FIELDS = ['apiKey','authDomain','projectId','storageBucket','messagingSenderId','appId'];
+let currentStep = 1;
+
+// ── Check if already configured ──────────────────────────
+window.addEventListener('DOMContentLoaded', () => {
+  try {
+    const saved = localStorage.getItem('hse_firebase_config');
+    if (saved) {
+      const cfg = JSON.parse(saved);
+      const allFilled = FIELDS.every(k => cfg[k] && !cfg[k].includes('PASTE-YOUR'));
+      if (allFilled) {
+        // Pre-fill keys form
+        FIELDS.forEach(k => {
+          const el = document.getElementById('k-' + k);
+          if (el) { el.value = cfg[k]; validateKey(el, k); }
+        });
+        // Show already-configured notice
+        goStep(4);
+        showToast('Welcome back! Your Firebase config is already saved.');
+        return;
+      }
+    }
+  } catch(e) {}
+});
+
+// ── Progress navigation ───────────────────────────────────
+function goStep(n) {
+  // Hide all steps
+  document.querySelectorAll('.step').forEach(s => s.classList.remove('active'));
+  document.getElementById('step-' + n).classList.add('active');
+  currentStep = n;
+  window.scrollTo(0, 0);
+  updateProgress(n);
+}
+
+function updateProgress(active) {
+  for (let i = 1; i <= 4; i++) {
+    const dot = document.getElementById('dot-' + i);
+    const lbl = document.getElementById('lbl-' + i);
+    const line = document.getElementById('line-' + i);
+    dot.className = 'ps-dot' + (i < active ? ' done' : i === active ? ' active' : '');
+    dot.textContent = i < active ? '✓' : i;
+    if (lbl) {
+      lbl.className = 'ps-label' + (i < active ? ' done' : i === active ? ' active' : '');
+    }
+    if (line) line.className = 'ps-line' + (i < active ? ' done' : '');
+  }
+}
+
+// ── Step 2: Firebase confirm checkbox ────────────────────
+function checkFirebaseDone() {
+  const btn = document.getElementById('btn-to-step3');
+  const checked = document.getElementById('firebase-done').checked;
+  btn.disabled = !checked;
+  btn.style.opacity = checked ? '1' : '.4';
+  btn.style.cursor = checked ? 'pointer' : 'not-allowed';
+}
+
+// ── Step 3: Key validation ────────────────────────────────
+function validateKey(input, key) {
+  const val = input.value.trim();
+  const statusEl = document.getElementById('s-' + key);
+  if (!val) {
+    input.className = 'key-input';
+    statusEl.textContent = '';
+  } else if (val.includes('PASTE-YOUR') || val.length < 4) {
+    input.className = 'key-input invalid';
+    statusEl.textContent = '❌';
+  } else {
+    input.className = 'key-input valid';
+    statusEl.textContent = '✅';
+  }
+}
+
+// ── Smart paste parser ────────────────────────────────────
+function parseBulkPaste() {
+  const raw = document.getElementById('bulk-paste').value;
+  if (!raw.trim()) { showToast('Please paste your Firebase config first'); return; }
+
+  const keyMap = {
+    apiKey: /apiKey\s*:\s*["']([^"']+)["']/,
+    authDomain: /authDomain\s*:\s*["']([^"']+)["']/,
+    projectId: /projectId\s*:\s*["']([^"']+)["']/,
+    storageBucket: /storageBucket\s*:\s*["']([^"']+)["']/,
+    messagingSenderId: /messagingSenderId\s*:\s*["']([^"']+)["']/,
+    appId: /appId\s*:\s*["']([^"']+)["']/,
+  };
+
+  let filled = 0;
+  for (const [key, regex] of Object.entries(keyMap)) {
+    const match = raw.match(regex);
+    if (match) {
+      const el = document.getElementById('k-' + key);
+      el.value = match[1];
+      validateKey(el, key);
+      filled++;
+    }
+  }
+
+  if (filled === 6) {
+    showToast('All 6 keys extracted successfully!');
+    document.getElementById('bulk-paste').value = '';
+  } else if (filled > 0) {
+    showToast(`Found ${filled} of 6 keys — please fill the rest manually`);
+  } else {
+    showToast('Could not read keys — please paste the full firebaseConfig block');
+  }
+}
+
+// ── Save keys ────────────────────────────────────────────
+function saveKeys() {
+  const errEl = document.getElementById('keys-error');
+  errEl.classList.remove('visible');
+
+  const config = {};
+  let allValid = true;
+
+  for (const key of FIELDS) {
+    const val = document.getElementById('k-' + key).value.trim();
+    if (!val || val.includes('PASTE-YOUR') || val.length < 4) {
+      allValid = false;
+      document.getElementById('k-' + key).className = 'key-input invalid';
+      document.getElementById('s-' + key).textContent = '❌';
+    } else {
+      config[key] = val;
+    }
+  }
+
+  if (!allValid) {
+    errEl.classList.add('visible');
+    errEl.textContent = 'Please fill in all 6 fields. Red fields are missing or invalid.';
+    return;
+  }
+
+  try {
+    localStorage.setItem('hse_firebase_config', JSON.stringify(config));
+    showToast('Keys saved! Taking you to launch screen...');
+    setTimeout(() => goStep(4), 800);
+  } catch(e) {
+    errEl.classList.add('visible');
+    errEl.textContent = 'Could not save keys to this browser. Try a different browser.';
+  }
+}
+
+// ── Download config.js ────────────────────────────────────
+function downloadConfig() {
+  let config = {};
+  try {
+    const saved = localStorage.getItem('hse_firebase_config');
+    if (saved) config = JSON.parse(saved);
+  } catch(e) {
+    FIELDS.forEach(k => {
+      const el = document.getElementById('k-' + k);
+      if (el) config[k] = el.value.trim();
+    });
+  }
+
+  const content = `// =============================================================
+// HSE Accident Reporter Pro — Firebase Configuration
+// HSEDocsPro.com
+// =============================================================
+// This file was generated by the Setup Wizard.
+// Keep this file private — do not share your API keys publicly.
+// =============================================================
+
+const firebaseConfig = {
+  apiKey:            "${config.apiKey || ''}",
+  authDomain:        "${config.authDomain || ''}",
+  projectId:         "${config.projectId || ''}",
+  storageBucket:     "${config.storageBucket || ''}",
+  messagingSenderId: "${config.messagingSenderId || ''}",
+  appId:             "${config.appId || ''}"
+};
+
+// DO NOT EDIT BELOW THIS LINE
+window.firebaseConfig = firebaseConfig;
+`;
+
+  const blob = new Blob([content], { type: 'text/javascript' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url; a.download = 'config.js';
+  document.body.appendChild(a); a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+  showToast('config.js downloaded! Replace the original file with this one.');
+}
+
+// ── Toast ─────────────────────────────────────────────────
+let _tt;
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.classList.add('show');
+  clearTimeout(_tt);
+  _tt = setTimeout(() => t.classList.remove('show'), 3500);
+}
+</script>
+</body>
+</html>

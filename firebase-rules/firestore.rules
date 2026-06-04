@@ -1,0 +1,40 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Helper: check if the requesting user has a given role
+    function userRole(role) {
+      return get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == role;
+    }
+
+    // ── Users collection ─────────────────────────────────────
+    // Users can only read/write their own profile
+    match /users/{userId} {
+      allow read, write: if request.auth != null && request.auth.uid == userId;
+    }
+
+    // ── Reports collection ────────────────────────────────────
+    match /reports/{reportId} {
+
+      // Any authenticated user can create a report
+      allow create: if request.auth != null
+        && request.resource.data.officerUid == request.auth.uid;
+
+      // Officers can read only their own reports
+      // Managers and admins can read all reports
+      allow read: if request.auth != null && (
+        resource.data.officerUid == request.auth.uid ||
+        userRole('manager') ||
+        userRole('admin')
+      );
+
+      // Only managers/admins can update reports (status, comments, assignment)
+      allow update: if request.auth != null && (
+        userRole('manager') || userRole('admin')
+      );
+
+      // No one can delete reports (audit trail must be preserved)
+      allow delete: if false;
+    }
+  }
+}

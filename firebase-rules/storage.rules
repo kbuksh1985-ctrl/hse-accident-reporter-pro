@@ -1,0 +1,21 @@
+rules_version = '2';
+service firebase.storage {
+  match /b/{bucket}/o {
+
+    // Photo uploads: reports/{reportId}/{filename}
+    match /reports/{reportId}/{filename} {
+
+      // Any authenticated user can upload photos (officer submitting a report)
+      // Max 2MB per file, must be an image
+      allow write: if request.auth != null
+        && request.resource.size <= 2 * 1024 * 1024
+        && request.resource.contentType.matches('image/.*');
+
+      // Any authenticated user can view photos
+      allow read: if request.auth != null;
+
+      // No deletes (preserve audit trail)
+      allow delete: if false;
+    }
+  }
+}

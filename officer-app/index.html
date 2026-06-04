@@ -1,0 +1,909 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="theme-color" content="#0277BD">
+  <title>HSE Accident Reporter — Officer App</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root{
+      --blue:#0277BD;--blue-mid:#0396D6;--blue-light:#03A9F4;
+      --green:#0A7F49;--green-light:#17A05D;
+      --red:#DC2626;--red-pale:#FEF2F2;
+      --amber:#D97706;--amber-pale:#FFFBEB;
+      --grey-900:#111827;--grey-700:#374151;--grey-500:#6B7280;
+      --grey-300:#D1D5DB;--grey-100:#F3F4F6;--grey-50:#F9FAFB;
+      --white:#fff;
+      --shadow-sm:0 1px 2px rgba(0,0,0,.05);
+      --shadow-md:0 4px 6px -1px rgba(0,0,0,.08),0 2px 4px -1px rgba(0,0,0,.04);
+      --shadow-lg:0 10px 15px -3px rgba(0,0,0,.08),0 4px 6px -2px rgba(0,0,0,.04);
+      --radius:12px;--radius-sm:8px;--radius-xs:6px;
+    }
+    *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+    body{font-family:'Inter',-apple-system,BlinkMacSystemFont,sans-serif;background:#EEF2F7;color:var(--grey-700);min-height:100vh;font-size:15px;-webkit-font-smoothing:antialiased}
+    .screen{display:none;min-height:100vh}
+    .screen.active{display:block}
+
+    /* ════════════════════════════════════════
+       LOGIN
+    ════════════════════════════════════════ */
+    #screen-login{
+      display:flex;align-items:center;justify-content:center;
+      min-height:100vh;padding:24px 20px;
+      background:linear-gradient(150deg,#003c6e 0%,#0277BD 40%,#03A9F4 100%);
+      position:relative;overflow:hidden;
+    }
+    #screen-login::before{
+      content:'';position:absolute;inset:0;
+      background:url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23ffffff' fill-opacity='0.04'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+    }
+    .login-card{
+      background:var(--white);border-radius:20px;padding:36px 28px;
+      width:100%;max-width:390px;position:relative;z-index:1;
+      box-shadow:0 25px 50px rgba(0,0,0,.25),0 0 0 1px rgba(255,255,255,.1);
+    }
+    .login-brand{text-align:center;margin-bottom:28px}
+    .login-icon{
+      width:68px;height:68px;border-radius:18px;margin:0 auto 14px;
+      background:linear-gradient(135deg,#003c6e,#0277BD);
+      display:flex;align-items:center;justify-content:center;font-size:30px;
+      box-shadow:0 8px 20px rgba(2,119,189,.4);
+    }
+    .login-brand h1{font-size:21px;font-weight:800;color:var(--grey-900);margin-bottom:4px;letter-spacing:-.3px}
+    .login-brand p{font-size:13px;color:var(--grey-500);font-weight:500}
+    .login-divider{
+      display:flex;align-items:center;gap:10px;margin:4px 0 20px;
+    }
+    .login-divider::before,.login-divider::after{content:'';flex:1;height:1px;background:var(--grey-100)}
+    .login-divider span{font-size:11px;color:var(--grey-300);font-weight:600;text-transform:uppercase;letter-spacing:.8px}
+    .field-group{margin-bottom:14px}
+    .field-group label{display:block;font-size:12px;font-weight:600;color:var(--grey-500);letter-spacing:.3px;text-transform:uppercase;margin-bottom:7px}
+    .input-wrap{position:relative}
+    .input-icon{position:absolute;left:13px;top:50%;transform:translateY(-50%);font-size:16px;pointer-events:none}
+    .field-group input{
+      width:100%;padding:12px 14px 12px 42px;
+      border:1.5px solid var(--grey-300);border-radius:var(--radius-sm);
+      font-size:15px;font-family:inherit;color:var(--grey-900);
+      background:var(--grey-50);transition:all .15s;
+    }
+    .field-group input:focus{outline:none;border-color:var(--blue-light);background:var(--white);box-shadow:0 0 0 3px rgba(3,169,244,.12)}
+    .login-error{background:var(--red-pale);color:var(--red);border:1px solid #FECACA;border-radius:var(--radius-xs);padding:10px 14px;font-size:13px;font-weight:500;margin-top:8px;display:none}
+    .login-error.visible{display:block}
+    .btn-login{
+      width:100%;padding:14px;margin-top:6px;
+      background:linear-gradient(135deg,#0277BD,#03A9F4);
+      color:var(--white);border:none;border-radius:var(--radius-sm);
+      font-size:15px;font-weight:700;font-family:inherit;cursor:pointer;
+      box-shadow:0 4px 14px rgba(3,169,244,.4);
+      transition:all .2s;letter-spacing:.2px;
+    }
+    .btn-login:hover{transform:translateY(-1px);box-shadow:0 6px 20px rgba(3,169,244,.5)}
+    .btn-login:active{transform:translateY(0)}
+    .btn-login:disabled{opacity:.65;cursor:not-allowed;transform:none}
+    .login-footer{text-align:center;margin-top:20px;font-size:12px;color:var(--grey-500);line-height:1.5}
+
+    /* ════════════════════════════════════════
+       APP HEADER
+    ════════════════════════════════════════ */
+    .app-header{
+      background:linear-gradient(135deg,#003c6e 0%,#0277BD 60%,#0396D6 100%);
+      color:var(--white);padding:0 16px;height:58px;
+      display:flex;align-items:center;justify-content:space-between;
+      position:sticky;top:0;z-index:100;
+      box-shadow:0 2px 12px rgba(0,0,0,.2);
+    }
+    .header-brand{display:flex;align-items:center;gap:10px}
+    .header-logo{
+      width:34px;height:34px;border-radius:9px;
+      background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.2);
+      display:flex;align-items:center;justify-content:center;font-size:17px;
+    }
+    .header-text{line-height:1.2}
+    .header-text strong{font-size:14px;font-weight:700;display:block}
+    .header-text span{font-size:11px;opacity:.75;font-weight:400}
+    .btn-signout{
+      background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.2);
+      color:var(--white);padding:6px 14px;border-radius:20px;
+      font-size:12px;font-weight:600;cursor:pointer;font-family:inherit;
+      transition:background .15s;
+    }
+    .btn-signout:hover{background:rgba(255,255,255,.22)}
+
+    /* ════════════════════════════════════════
+       OFFLINE BANNER
+    ════════════════════════════════════════ */
+    #offline-banner{
+      display:none;
+      background:linear-gradient(90deg,#92400E,#D97706);
+      color:var(--white);text-align:center;padding:9px 16px;
+      font-size:13px;font-weight:600;letter-spacing:.1px;
+    }
+    #offline-banner.visible{display:block}
+
+    /* ════════════════════════════════════════
+       REPORT ID HERO STRIP
+    ════════════════════════════════════════ */
+    .report-hero{
+      background:var(--white);
+      padding:12px 16px;
+      display:flex;align-items:center;justify-content:space-between;
+      border-bottom:1px solid var(--grey-100);
+      box-shadow:var(--shadow-sm);
+    }
+    .report-hero .label{font-size:10px;font-weight:700;color:var(--grey-500);text-transform:uppercase;letter-spacing:.6px;margin-bottom:3px}
+    .report-hero .rid{font-size:16px;font-weight:700;color:var(--blue);font-family:monospace;letter-spacing:.5px}
+    .report-hero-badge{
+      background:linear-gradient(135deg,#EFF6FF,#DBEAFE);
+      border:1px solid #BFDBFE;border-radius:20px;
+      padding:4px 12px;font-size:11px;font-weight:700;color:#1D4ED8;
+    }
+
+    /* ════════════════════════════════════════
+       FORM BODY
+    ════════════════════════════════════════ */
+    .form-body{padding:0 0 100px}
+
+    /* ════════════════════════════════════════
+       SECTION CARDS
+    ════════════════════════════════════════ */
+    .section-card{
+      background:var(--white);margin:12px;
+      border-radius:var(--radius);box-shadow:var(--shadow-md);
+      overflow:hidden;border:1px solid rgba(0,0,0,.05);
+    }
+    .section-header{
+      padding:14px 16px;display:flex;align-items:center;gap:12px;
+      background:var(--white);border-bottom:1px solid var(--grey-100);
+    }
+    .section-icon{
+      width:36px;height:36px;border-radius:10px;flex-shrink:0;
+      display:flex;align-items:center;justify-content:center;font-size:17px;
+    }
+    .icon-blue{background:#EFF6FF}
+    .icon-purple{background:#F5F3FF}
+    .icon-green{background:#ECFDF5}
+    .icon-red{background:#FEF2F2}
+    .icon-amber{background:#FFFBEB}
+    .icon-indigo{background:#EEF2FF}
+    .section-header-text h3{font-size:13px;font-weight:700;color:var(--grey-900);margin-bottom:1px;letter-spacing:-.1px}
+    .section-header-text p{font-size:11px;color:var(--grey-500)}
+    .section-body{padding:16px}
+
+    /* ════════════════════════════════════════
+       FORM FIELDS
+    ════════════════════════════════════════ */
+    .field{margin-bottom:15px}
+    .field:last-child{margin-bottom:0}
+    .field > label{
+      display:flex;align-items:center;gap:5px;
+      font-size:12px;font-weight:600;color:var(--grey-500);
+      text-transform:uppercase;letter-spacing:.3px;margin-bottom:7px;
+    }
+    .req{color:var(--red);font-size:11px}
+    input[type=text],input[type=email],input[type=password],
+    input[type=date],input[type=time],textarea,select{
+      width:100%;padding:11px 14px;
+      border:1.5px solid var(--grey-300);border-radius:var(--radius-sm);
+      font-size:15px;font-family:inherit;color:var(--grey-900);
+      background:var(--grey-50);-webkit-appearance:none;
+      transition:all .15s;
+    }
+    input:focus,textarea:focus,select:focus{
+      outline:none;border-color:var(--blue-light);
+      background:var(--white);box-shadow:0 0 0 3px rgba(3,169,244,.1);
+    }
+    textarea{resize:vertical;min-height:84px;line-height:1.5}
+    .field-row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+
+    /* ════════════════════════════════════════
+       RADIO CHIPS
+    ════════════════════════════════════════ */
+    .chip-group{display:flex;flex-wrap:wrap;gap:7px}
+    .chip{position:relative}
+    .chip input{position:absolute;opacity:0;width:0;height:0}
+    .chip label{
+      display:flex;align-items:center;gap:5px;
+      padding:8px 14px;border:1.5px solid var(--grey-300);border-radius:20px;
+      font-size:13px;font-weight:600;cursor:pointer;color:var(--grey-700);
+      background:var(--grey-50);transition:all .15s;
+    }
+    .chip input:checked+label{
+      background:var(--blue);border-color:var(--blue);color:var(--white);
+      box-shadow:0 2px 8px rgba(2,119,189,.35);
+    }
+    /* Severity chips */
+    .chip.c-critical input:checked+label{background:var(--red);border-color:var(--red);box-shadow:0 2px 8px rgba(220,38,38,.3)}
+    .chip.c-major input:checked+label{background:#EA580C;border-color:#EA580C;box-shadow:0 2px 8px rgba(234,88,12,.3)}
+    .chip.c-moderate input:checked+label{background:var(--amber);border-color:var(--amber);box-shadow:0 2px 8px rgba(217,119,6,.3)}
+    .chip.c-minor input:checked+label{background:var(--green);border-color:var(--green);box-shadow:0 2px 8px rgba(10,127,73,.3)}
+
+    /* ════════════════════════════════════════
+       TOGGLE
+    ════════════════════════════════════════ */
+    .toggle-row{
+      display:flex;align-items:center;gap:12px;
+      padding:13px 0;border-bottom:1px solid var(--grey-100);
+    }
+    .toggle-row:last-child{border-bottom:none}
+    .toggle-row .t-label{flex:1;font-size:14px;font-weight:500;color:var(--grey-700)}
+    .toggle{position:relative;width:46px;height:25px;flex-shrink:0}
+    .toggle input{opacity:0;width:0;height:0}
+    .t-slider{
+      position:absolute;inset:0;background:#D1D5DB;border-radius:13px;
+      cursor:pointer;transition:background .2s;
+    }
+    .t-slider::before{
+      content:'';position:absolute;width:19px;height:19px;
+      border-radius:50%;background:var(--white);top:3px;left:3px;
+      transition:transform .2s;
+      box-shadow:0 1px 4px rgba(0,0,0,.2);
+    }
+    .toggle input:checked+.t-slider{background:var(--green)}
+    .toggle input:checked+.t-slider::before{transform:translateX(21px)}
+
+    /* ════════════════════════════════════════
+       PHOTOS
+    ════════════════════════════════════════ */
+    .photo-count-bar{
+      display:flex;align-items:center;justify-content:space-between;
+      margin-bottom:10px;
+    }
+    .photo-count-bar span{font-size:12px;font-weight:600;color:var(--grey-500)}
+    .photo-dots{display:flex;gap:4px}
+    .photo-dot{width:8px;height:8px;border-radius:50%;background:var(--grey-300);transition:background .15s}
+    .photo-dot.filled{background:var(--blue)}
+    .photo-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px}
+    .photo-thumb{aspect-ratio:1;border-radius:var(--radius-sm);overflow:hidden;position:relative;background:var(--grey-100)}
+    .photo-thumb img{width:100%;height:100%;object-fit:cover}
+    .photo-thumb .rm-btn{
+      position:absolute;top:5px;right:5px;
+      background:rgba(0,0,0,.6);color:var(--white);
+      border:none;border-radius:50%;width:22px;height:22px;
+      font-size:11px;cursor:pointer;
+      display:flex;align-items:center;justify-content:center;
+      backdrop-filter:blur(4px);
+    }
+    .photo-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+    .btn-photo{
+      padding:13px 10px;border-radius:var(--radius-sm);
+      border:1.5px dashed #93C5FD;
+      background:linear-gradient(135deg,#EFF6FF,#F8FBFF);
+      color:var(--blue);font-size:13px;font-weight:600;
+      cursor:pointer;font-family:inherit;
+      display:flex;align-items:center;justify-content:center;gap:7px;
+      transition:all .15s;
+    }
+    .btn-photo:hover{background:linear-gradient(135deg,#DBEAFE,#EFF6FF);border-color:var(--blue)}
+    .btn-photo:disabled{opacity:.4;cursor:not-allowed}
+
+    /* ════════════════════════════════════════
+       SIGNATURE
+    ════════════════════════════════════════ */
+    .sig-hint{font-size:12px;color:var(--grey-500);margin-bottom:10px;display:flex;align-items:center;gap:6px}
+    .sig-wrap{
+      border:1.5px solid var(--grey-300);border-radius:var(--radius-sm);
+      overflow:hidden;background:var(--white);position:relative;
+    }
+    .sig-wrap::before{
+      content:'Sign here';position:absolute;top:50%;left:50%;
+      transform:translate(-50%,-50%);
+      font-size:12px;color:var(--grey-300);font-weight:500;pointer-events:none;
+      z-index:0;
+    }
+    #signature-canvas{display:block;width:100%;touch-action:none;position:relative;z-index:1}
+    .sig-footer{display:flex;align-items:center;justify-content:space-between;margin-top:8px}
+    .sig-footer span{font-size:11px;color:var(--grey-500)}
+    .btn-clear{
+      background:none;border:1.5px solid var(--grey-300);
+      border-radius:20px;padding:5px 14px;
+      font-size:12px;font-weight:600;cursor:pointer;
+      color:var(--grey-500);font-family:inherit;transition:all .15s;
+    }
+    .btn-clear:hover{border-color:var(--red);color:var(--red)}
+
+    /* ════════════════════════════════════════
+       UPLOAD PROGRESS
+    ════════════════════════════════════════ */
+    .upload-progress{
+      background:linear-gradient(135deg,#EFF6FF,#F8FBFF);
+      border:1px solid #BFDBFE;border-radius:var(--radius-sm);
+      padding:12px 14px;margin:0 12px 12px;display:none;
+    }
+    .upload-progress.visible{display:block}
+    .up-header{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+    .up-header span{font-size:13px;font-weight:600;color:var(--blue)}
+    .prog-track{height:4px;background:#BFDBFE;border-radius:2px;overflow:hidden}
+    .prog-bar{height:100%;background:linear-gradient(90deg,var(--blue),var(--blue-light));border-radius:2px;transition:width .3s}
+
+    /* ════════════════════════════════════════
+       SUBMIT BAR
+    ════════════════════════════════════════ */
+    .submit-bar{
+      position:fixed;bottom:0;left:0;right:0;
+      background:var(--white);
+      padding:12px 16px;padding-bottom:calc(12px + env(safe-area-inset-bottom));
+      box-shadow:0 -4px 20px rgba(0,0,0,.08);z-index:100;
+      border-top:1px solid var(--grey-100);
+    }
+    .btn-submit{
+      width:100%;padding:15px;border:none;border-radius:var(--radius-sm);
+      background:linear-gradient(135deg,#0277BD,#03A9F4);
+      color:var(--white);font-size:15px;font-weight:700;font-family:inherit;
+      cursor:pointer;letter-spacing:.2px;
+      box-shadow:0 4px 14px rgba(3,169,244,.4);
+      transition:all .2s;display:flex;align-items:center;justify-content:center;gap:8px;
+    }
+    .btn-submit:hover:not(:disabled){transform:translateY(-1px);box-shadow:0 6px 20px rgba(3,169,244,.5)}
+    .btn-submit:disabled{opacity:.65;cursor:not-allowed;transform:none}
+
+    /* ════════════════════════════════════════
+       SPINNER
+    ════════════════════════════════════════ */
+    .spinner{
+      display:inline-block;width:17px;height:17px;
+      border:2px solid rgba(255,255,255,.35);border-top-color:var(--white);
+      border-radius:50%;animation:spin .65s linear infinite;
+    }
+    @keyframes spin{to{transform:rotate(360deg)}}
+
+    /* ════════════════════════════════════════
+       SUCCESS SCREEN
+    ════════════════════════════════════════ */
+    #screen-success{
+      display:flex;align-items:center;justify-content:center;
+      min-height:100vh;padding:24px 20px;
+      background:linear-gradient(150deg,#064E3B 0%,#0A7F49 50%,#17A05D 100%);
+      position:relative;overflow:hidden;
+    }
+    #screen-success::before{
+      content:'';position:absolute;inset:0;
+      background:url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23ffffff' fill-opacity='0.04'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+    }
+    .success-card{
+      background:var(--white);border-radius:20px;padding:44px 28px;
+      width:100%;max-width:390px;text-align:center;position:relative;z-index:1;
+      box-shadow:0 25px 50px rgba(0,0,0,.2);
+    }
+    .success-ring{
+      width:80px;height:80px;border-radius:50%;margin:0 auto 20px;
+      background:linear-gradient(135deg,#ECFDF5,#D1FAE5);
+      border:2px solid #A7F3D0;
+      display:flex;align-items:center;justify-content:center;font-size:36px;
+    }
+    .success-card h2{font-size:24px;font-weight:800;color:var(--green);margin-bottom:8px;letter-spacing:-.3px}
+    .success-card .sub{font-size:14px;color:var(--grey-500);line-height:1.5;margin-bottom:24px}
+    .rid-badge{
+      background:linear-gradient(135deg,#ECFDF5,#D1FAE5);
+      border:1.5px solid #A7F3D0;border-radius:12px;
+      padding:14px;margin-bottom:24px;
+    }
+    .rid-badge .rid-label{font-size:11px;font-weight:700;color:#059669;text-transform:uppercase;letter-spacing:.6px;margin-bottom:5px}
+    .rid-badge .rid-value{font-size:20px;font-weight:800;color:var(--green);font-family:monospace;letter-spacing:1px}
+    .btn-new{
+      width:100%;padding:14px;border:none;border-radius:var(--radius-sm);
+      background:linear-gradient(135deg,#0A7F49,#17A05D);
+      color:var(--white);font-size:15px;font-weight:700;font-family:inherit;
+      cursor:pointer;box-shadow:0 4px 14px rgba(10,127,73,.35);transition:all .2s;
+    }
+    .btn-new:hover{transform:translateY(-1px);box-shadow:0 6px 20px rgba(10,127,73,.45)}
+    .success-footer{margin-top:20px;font-size:11px;color:var(--grey-500)}
+    .success-footer a{color:var(--blue);text-decoration:none;font-weight:600}
+
+    /* ════════════════════════════════════════
+       APP FOOTER
+    ════════════════════════════════════════ */
+    .app-footer{text-align:center;padding:20px;font-size:11px;color:var(--grey-500)}
+    .app-footer a{color:var(--blue-light);text-decoration:none;font-weight:600}
+
+    /* ════════════════════════════════════════
+       TOAST
+    ════════════════════════════════════════ */
+    #toast{
+      position:fixed;bottom:110px;left:50%;
+      transform:translateX(-50%) translateY(16px);
+      background:var(--grey-900);color:var(--white);
+      padding:10px 20px;border-radius:20px;font-size:13px;font-weight:500;
+      z-index:1000;opacity:0;transition:all .25s;
+      pointer-events:none;white-space:nowrap;
+      box-shadow:0 4px 20px rgba(0,0,0,.3);
+      max-width:85vw;text-align:center;
+    }
+    #toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+  </style>
+</head>
+<body>
+
+<!-- ══════════════════════════════════════════════════════
+     LOGIN
+══════════════════════════════════════════════════════ -->
+<div id="screen-login" class="screen active">
+  <div class="login-card">
+    <div class="login-brand">
+      <div class="login-icon">🦺</div>
+      <h1>HSE Accident Reporter</h1>
+      <p>Officer Mobile App · HSEDocsPro.com</p>
+    </div>
+    <div class="login-divider"><span>Sign In</span></div>
+    <div class="field-group">
+      <label>Email Address</label>
+      <div class="input-wrap">
+        <span class="input-icon">✉️</span>
+        <input type="email" id="login-email" placeholder="officer@company.com" autocomplete="email">
+      </div>
+    </div>
+    <div class="field-group">
+      <label>Password</label>
+      <div class="input-wrap">
+        <span class="input-icon">🔒</span>
+        <input type="password" id="login-password" placeholder="••••••••" autocomplete="current-password">
+      </div>
+    </div>
+    <div id="login-error" class="login-error"></div>
+    <button class="btn-login" id="btn-login" onclick="handleLogin()">Sign In to Officer App</button>
+    <div class="login-footer">
+      Contact your HSE Manager for login credentials<br>
+      <a href="https://hsedocspro.com" target="_blank" style="color:var(--blue-light);font-weight:600;text-decoration:none">HSEDocsPro.com</a>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════
+     FORM
+══════════════════════════════════════════════════════ -->
+<div id="screen-form" class="screen">
+  <div class="app-header">
+    <div class="header-brand">
+      <div class="header-logo">🦺</div>
+      <div class="header-text">
+        <strong>HSE Reporter</strong>
+        <span id="officer-name-display">Officer</span>
+      </div>
+    </div>
+    <button class="btn-signout" onclick="handleLogout()">Sign Out</button>
+  </div>
+
+  <div id="offline-banner">⚠️ Offline — Report will auto-submit when you reconnect</div>
+
+  <div class="report-hero">
+    <div>
+      <div class="label">Report ID</div>
+      <div class="rid" id="display-report-id">Generating…</div>
+    </div>
+    <div class="report-hero-badge">New Report</div>
+  </div>
+
+  <div class="form-body">
+
+    <!-- 1 · Incident Details -->
+    <div class="section-card">
+      <div class="section-header">
+        <div class="section-icon icon-blue">📋</div>
+        <div class="section-header-text"><h3>Incident Details</h3><p>Date, location and classification</p></div>
+      </div>
+      <div class="section-body">
+        <div class="field-row">
+          <div class="field"><label>Date <span class="req">*</span></label><input type="date" id="accident-date"></div>
+          <div class="field"><label>Time <span class="req">*</span></label><input type="time" id="accident-time"></div>
+        </div>
+        <div class="field"><label>Location / Site <span class="req">*</span></label><input type="text" id="location" placeholder="e.g. Site A – Block 3"></div>
+        <div class="field"><label>Department <span class="req">*</span></label><input type="text" id="department" placeholder="e.g. Construction, Maintenance"></div>
+        <div class="field">
+          <label>Accident Type <span class="req">*</span></label>
+          <div class="chip-group" id="type-group">
+            <div class="chip"><input type="radio" name="accidentType" id="t-fat" value="FAT"><label for="t-fat" title="Fatal — a worker has died">💀 FAT – Fatal</label></div>
+            <div class="chip"><input type="radio" name="accidentType" id="t-lti" value="LTI"><label for="t-lti" title="Lost Time Injury — worker cannot return next shift">🏥 LTI – Lost Time</label></div>
+            <div class="chip"><input type="radio" name="accidentType" id="t-rwc" value="RWC"><label for="t-rwc" title="Restricted Work Case — worker returns on modified duties">🩹 RWC – Restricted</label></div>
+            <div class="chip"><input type="radio" name="accidentType" id="t-mtc" value="MTC"><label for="t-mtc" title="Medical Treatment Case — needs a doctor but returns to work">💊 MTC – Medical</label></div>
+            <div class="chip"><input type="radio" name="accidentType" id="t-fac" value="FAC"><label for="t-fac" title="First Aid Case — treated on-site, no doctor needed">🔰 FAC – First Aid</label></div>
+            <div class="chip"><input type="radio" name="accidentType" id="t-nm" value="NearMiss"><label for="t-nm" title="Near Miss — no injury, but could have been serious">⚠️ Near Miss</label></div>
+          </div>
+          <p style="font-size:11px;color:var(--grey-500);margin-top:6px">Tap a type to select it. Hold/hover for full description.</p>
+        </div>
+        <div class="field">
+          <label>Severity <span class="req">*</span></label>
+          <div class="chip-group" id="sev-group">
+            <div class="chip c-critical"><input type="radio" name="severity" id="s-crit" value="Critical"><label for="s-crit">🔴 Critical</label></div>
+            <div class="chip c-major"><input type="radio" name="severity" id="s-maj" value="Major"><label for="s-maj">🟠 Major</label></div>
+            <div class="chip c-moderate"><input type="radio" name="severity" id="s-mod" value="Moderate"><label for="s-mod">🟡 Moderate</label></div>
+            <div class="chip c-minor"><input type="radio" name="severity" id="s-min" value="Minor"><label for="s-min">🟢 Minor</label></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 2 · Description -->
+    <div class="section-card">
+      <div class="section-header">
+        <div class="section-icon icon-purple">📝</div>
+        <div class="section-header-text"><h3>Accident Description</h3><p>Full details of what happened</p></div>
+      </div>
+      <div class="section-body">
+        <div class="field"><label>What happened? <span class="req">*</span></label><textarea id="description" rows="4" placeholder="Describe the accident — what happened, how, and where exactly..."></textarea></div>
+        <div class="field"><label>Immediate Cause</label><textarea id="immediate-cause" rows="2" placeholder="e.g. Wet floor, missing guard rail, equipment failure..."></textarea></div>
+        <div class="field"><label>Root Cause</label><textarea id="root-cause" rows="2" placeholder="e.g. Inadequate training, procedure not followed..."></textarea></div>
+      </div>
+    </div>
+
+    <!-- 3 · Injured Person -->
+    <div class="section-card">
+      <div class="section-header">
+        <div class="section-icon icon-red">🏥</div>
+        <div class="section-header-text"><h3>Injured Person</h3><p>Person affected by the incident</p></div>
+      </div>
+      <div class="section-body">
+        <div class="field"><label>Full Name <span class="req">*</span></label><input type="text" id="injured-name" placeholder="Full name of injured person"></div>
+        <div class="field-row">
+          <div class="field"><label>Employee ID</label><input type="text" id="employee-id" placeholder="EMP-XXX"></div>
+          <div class="field"><label>Years Experience</label><input type="text" id="years-exp" placeholder="e.g. 3"></div>
+        </div>
+        <div class="field"><label>Job Title</label><input type="text" id="job-title" placeholder="e.g. Electrician, Labourer"></div>
+      </div>
+    </div>
+
+    <!-- 4 · Response -->
+    <div class="section-card">
+      <div class="section-header">
+        <div class="section-icon icon-amber">🚑</div>
+        <div class="section-header-text"><h3>Emergency Response</h3><p>Actions taken after the incident</p></div>
+      </div>
+      <div class="section-body">
+        <div class="toggle-row">
+          <span class="t-label">First aid given?</span>
+          <label class="toggle"><input type="checkbox" id="first-aid" onchange="toggleFirstAid()"><span class="t-slider"></span></label>
+        </div>
+        <div id="first-aid-detail" style="display:none;padding-top:12px">
+          <div class="field"><label>First Aid Details</label><textarea id="first-aid-details" rows="2" placeholder="Describe first aid given..."></textarea></div>
+        </div>
+        <div class="toggle-row">
+          <span class="t-label">Medical treatment required?</span>
+          <label class="toggle"><input type="checkbox" id="medical-treatment" onchange="toggleMedical()"><span class="t-slider"></span></label>
+        </div>
+        <div id="hospital-detail" style="display:none;padding-top:12px">
+          <div class="field"><label>Hospital / Clinic</label><input type="text" id="hospital-name" placeholder="Name of medical facility"></div>
+        </div>
+        <div class="field" style="margin-top:14px"><label>Witnesses</label><input type="text" id="witnesses" placeholder="Names of witnesses"></div>
+      </div>
+    </div>
+
+    <!-- 5 · Photos -->
+    <div class="section-card">
+      <div class="section-header">
+        <div class="section-icon icon-indigo">📷</div>
+        <div class="section-header-text"><h3>Photos</h3><p>Up to 5 photos, auto-compressed</p></div>
+      </div>
+      <div class="section-body">
+        <div class="photo-count-bar">
+          <span id="photo-count-text">0 of 5 photos added</span>
+          <div class="photo-dots" id="photo-dots">
+            <div class="photo-dot"></div><div class="photo-dot"></div><div class="photo-dot"></div>
+            <div class="photo-dot"></div><div class="photo-dot"></div>
+          </div>
+        </div>
+        <div class="photo-grid" id="photo-grid"></div>
+        <div class="photo-actions">
+          <button class="btn-photo" id="btn-camera" onclick="addPhoto('camera')">📷 Open Camera</button>
+          <button class="btn-photo" id="btn-gallery" onclick="addPhoto('gallery')">🖼 Photo Gallery</button>
+        </div>
+        <input type="file" id="input-camera" accept="image/*" capture="environment" style="display:none" onchange="handleFileSelect(this)">
+        <input type="file" id="input-gallery" accept="image/*" multiple style="display:none" onchange="handleFileSelect(this)">
+      </div>
+    </div>
+
+    <!-- 6 · Signature -->
+    <div class="section-card">
+      <div class="section-header">
+        <div class="section-icon icon-green">✍️</div>
+        <div class="section-header-text"><h3>Officer &amp; Signature</h3><p>Your details and sign-off</p></div>
+      </div>
+      <div class="section-body">
+        <div class="field"><label>Officer Name <span class="req">*</span></label><input type="text" id="officer-name" placeholder="Your full name"></div>
+        <div class="field">
+          <label>Signature <span class="req">*</span></label>
+          <div class="sig-hint">✏️ Sign using your finger or stylus below</div>
+          <div class="sig-wrap"><canvas id="signature-canvas" height="140"></canvas></div>
+          <div class="sig-footer">
+            <span>Tap and draw to sign</span>
+            <button class="btn-clear" onclick="clearSignature()">✕ Clear</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="app-footer">Powered by <a href="https://hsedocspro.com" target="_blank">HSEDocsPro.com</a> · ISO 45001 Compliant</div>
+  </div>
+
+  <div class="upload-progress" id="upload-progress">
+    <div class="up-header"><span class="spinner" style="border-color:rgba(2,119,189,.3);border-top-color:var(--blue)"></span><span id="upload-status">Uploading photos…</span></div>
+    <div class="prog-track"><div class="prog-bar" id="prog-bar" style="width:0%"></div></div>
+  </div>
+
+  <div class="submit-bar">
+    <button class="btn-submit" id="btn-submit" onclick="handleSubmit()">
+      <span>🚀</span> Submit Accident Report
+    </button>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════
+     SUCCESS
+══════════════════════════════════════════════════════ -->
+<div id="screen-success" class="screen">
+  <div class="success-card">
+    <div class="success-ring">✅</div>
+    <h2 id="success-title">Report Submitted!</h2>
+    <p class="sub" id="success-msg">Your accident report has been submitted and is now live on the HSE Manager Dashboard.</p>
+    <div class="rid-badge">
+      <div class="rid-label">Reference Number</div>
+      <div class="rid-value" id="success-report-id">RPT-XXXXXXXX</div>
+    </div>
+    <button class="btn-new" onclick="startNewReport()">+ Submit Another Report</button>
+    <div class="success-footer">
+      <a href="https://hsedocspro.com" target="_blank">HSEDocsPro.com</a> · ISO 45001 Ready
+    </div>
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<!-- Firebase + Libraries -->
+<script src="../config.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.7.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.7.0/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.7.0/firebase-firestore-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.7.0/firebase-storage-compat.js"></script>
+<script src="../firebase-init.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/signature_pad@4.1.5/dist/signature_pad.umd.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/browser-image-compression@2.0.2/dist/browser-image-compression.js"></script>
+<script>
+let currentUser=null,signaturePad=null,reportId=null,photos=[];
+const MAX=5;
+
+window.addEventListener('DOMContentLoaded',()=>{
+  setDefaultDateTime();
+  monitorOnlineStatus();
+  const t=setInterval(()=>{if(window.auth){clearInterval(t);auth.onAuthStateChanged(u=>{if(u){currentUser=u;showForm(u);}else showScreen('login');})}},100);
+  const sp=setInterval(()=>{if(window.SignaturePad){clearInterval(sp);initSig();}},200);
+  // Auto-save draft every 15 seconds while form is visible
+  setInterval(()=>{if(document.getElementById('screen-form').classList.contains('active'))saveDraft();},15000);
+});
+
+function showScreen(n){
+  document.querySelectorAll('.screen').forEach(s=>{s.classList.remove('active');s.style.display='none';});
+  const el=document.getElementById('screen-'+n);
+  if(!el)return;
+  el.style.display=(n==='login'||n==='success')?'flex':'block';
+  el.classList.add('active');
+}
+
+async function handleLogin(){
+  const email=document.getElementById('login-email').value.trim();
+  const pw=document.getElementById('login-password').value;
+  const err=document.getElementById('login-error');
+  const btn=document.getElementById('btn-login');
+  if(!email||!pw){showErr(err,'Please enter email and password.');return;}
+  btn.innerHTML='<span class="spinner"></span> Signing in…';btn.disabled=true;
+  err.classList.remove('visible');
+  try{const c=await auth.signInWithEmailAndPassword(email,pw);currentUser=c.user;showForm(currentUser);}
+  catch(e){
+    let m='Sign in failed. Check your credentials.';
+    if(e.code==='auth/user-not-found'||e.code==='auth/wrong-password')m='Incorrect email or password.';
+    else if(e.code==='auth/too-many-requests')m='Too many attempts. Try again later.';
+    else if(e.code==='auth/network-request-failed')m='No internet connection.';
+    showErr(err,m);
+  }finally{btn.innerHTML='Sign In to Officer App';btn.disabled=false;}
+}
+document.addEventListener('DOMContentLoaded',()=>{
+  document.getElementById('login-password').addEventListener('keydown',e=>{if(e.key==='Enter')handleLogin();});
+});
+function handleLogout(){if(!confirm('Sign out?'))return;auth.signOut().then(()=>showScreen('login'));}
+
+function showForm(u){
+  reportId=genId();
+  document.getElementById('display-report-id').textContent=reportId;
+  document.getElementById('officer-name-display').textContent=u.email;
+  const s=localStorage.getItem('hse_officer_name');if(s)document.getElementById('officer-name').value=s;
+  showScreen('form');
+  setTimeout(restoreDraft,100); // restore after DOM settles
+  window.scrollTo(0,0);
+}
+function genId(){
+  const n=new Date(),y=n.getFullYear(),m=String(n.getMonth()+1).padStart(2,'0'),d=String(n.getDate()).padStart(2,'0');
+  return`RPT-${y}${m}${d}-${Math.floor(Math.random()*9000+1000)}`;
+}
+function setDefaultDateTime(){
+  const n=new Date();
+  const de=document.getElementById('accident-date'),te=document.getElementById('accident-time');
+  if(de)de.value=`${n.getFullYear()}-${String(n.getMonth()+1).padStart(2,'0')}-${String(n.getDate()).padStart(2,'0')}`;
+  if(te)te.value=`${String(n.getHours()).padStart(2,'0')}:${String(n.getMinutes()).padStart(2,'0')}`;
+}
+function toggleFirstAid(){document.getElementById('first-aid-detail').style.display=document.getElementById('first-aid').checked?'block':'none';}
+function toggleMedical(){document.getElementById('hospital-detail').style.display=document.getElementById('medical-treatment').checked?'block':'none';}
+
+function addPhoto(src){
+  if(photos.length>=MAX){showToast('Maximum 5 photos per report');return;}
+  document.getElementById(src==='camera'?'input-camera':'input-gallery').click();
+}
+async function handleFileSelect(input){
+  const files=Array.from(input.files);if(!files.length)return;
+  const avail=MAX-photos.length;const toProc=files.slice(0,avail);
+  if(files.length>avail)showToast(`Only ${avail} more photo(s) allowed`);
+  for(const f of toProc){
+    try{
+      showToast('Compressing…');
+      const c=await imageCompression(f,{maxSizeMB:.8,maxWidthOrHeight:1920,useWebWorker:true});
+      const d=await toDataUrl(c);photos.push({dataUrl:d,file:c});renderPhotos();
+    }catch{showToast('Could not process photo. Try again.');}
+  }
+  input.value='';
+}
+function toDataUrl(f){return new Promise((r,j)=>{const rd=new FileReader();rd.onload=e=>r(e.target.result);rd.onerror=j;rd.readAsDataURL(f);});}
+function renderPhotos(){
+  const g=document.getElementById('photo-grid');
+  g.innerHTML=photos.map((p,i)=>`<div class="photo-thumb"><img src="${p.dataUrl}" alt="Photo ${i+1}"><button class="rm-btn" onclick="removePhoto(${i})">✕</button></div>`).join('');
+  document.getElementById('photo-count-text').textContent=`${photos.length} of ${MAX} photos added`;
+  const disabled=photos.length>=MAX;
+  document.getElementById('btn-camera').disabled=disabled;
+  document.getElementById('btn-gallery').disabled=disabled;
+  document.querySelectorAll('.photo-dot').forEach((d,i)=>d.classList.toggle('filled',i<photos.length));
+}
+function removePhoto(i){photos.splice(i,1);renderPhotos();}
+
+function initSig(){
+  const c=document.getElementById('signature-canvas');if(!c)return;
+  const resize=()=>{const r=window.devicePixelRatio||1;c.width=c.offsetWidth*r;c.height=140*r;c.getContext('2d').scale(r,r);if(signaturePad)signaturePad.clear();};
+  signaturePad=new SignaturePad(c,{backgroundColor:'rgb(255,255,255)',penColor:'#0277BD',minWidth:1.5,maxWidth:2.5});
+  resize();window.addEventListener('resize',resize);
+}
+function clearSignature(){if(signaturePad)signaturePad.clear();}
+
+function validate(){
+  const req=[{id:'accident-date',l:'Date of Accident'},{id:'accident-time',l:'Time of Accident'},{id:'location',l:'Location / Site'},{id:'department',l:'Department'},{id:'description',l:'Description — what happened?'},{id:'injured-name',l:'Injured Person Name'},{id:'officer-name',l:'Your Name (Officer)'}];
+  for(const{id,l}of req){const el=document.getElementById(id);if(!el||!el.value.trim()){showToast(`Please fill in: ${l}`);highlightField(id);el&&el.scrollIntoView({behavior:'smooth',block:'center'});return false;}}
+  if(!document.querySelector('input[name="accidentType"]:checked')){showToast('Select an Accident Type');document.getElementById('type-group').scrollIntoView({behavior:'smooth',block:'center'});return false;}
+  if(!document.querySelector('input[name="severity"]:checked')){showToast('Select a Severity level');document.getElementById('sev-group').scrollIntoView({behavior:'smooth',block:'center'});return false;}
+  if(!signaturePad||signaturePad.isEmpty()){showToast('Please add your signature');document.getElementById('signature-canvas').scrollIntoView({behavior:'smooth',block:'center'});return false;}
+  return true;
+}
+function buildData(urls){
+  const n=document.getElementById('officer-name').value.trim();
+  localStorage.setItem('hse_officer_name',n);
+  return{
+    id:reportId,createdAt:firebase.firestore.FieldValue.serverTimestamp(),updatedAt:firebase.firestore.FieldValue.serverTimestamp(),
+    date:document.getElementById('accident-date').value,time:document.getElementById('accident-time').value,
+    location:document.getElementById('location').value.trim(),department:document.getElementById('department').value.trim(),
+    accidentType:document.querySelector('input[name="accidentType"]:checked').value,
+    severity:document.querySelector('input[name="severity"]:checked').value,
+    description:document.getElementById('description').value.trim(),
+    immediateCause:document.getElementById('immediate-cause').value.trim(),
+    rootCause:document.getElementById('root-cause').value.trim(),
+    injuredName:document.getElementById('injured-name').value.trim(),
+    employeeId:document.getElementById('employee-id').value.trim(),
+    jobTitle:document.getElementById('job-title').value.trim(),
+    yearsExperience:document.getElementById('years-exp').value.trim(),
+    firstAidGiven:document.getElementById('first-aid').checked,
+    firstAidDetails:document.getElementById('first-aid-details').value.trim(),
+    medicalTreatment:document.getElementById('medical-treatment').checked,
+    hospitalName:document.getElementById('hospital-name').value.trim(),
+    witnesses:document.getElementById('witnesses').value.trim(),
+    photos:urls,signature:signaturePad.toDataURL('image/png'),
+    officerName:n,officerEmail:currentUser.email,officerUid:currentUser.uid,
+    status:'open',managerComment:'',assignedTo:'',reviewedAt:null,reviewedBy:''
+  };
+}
+async function handleSubmit(){
+  if(!validate())return;
+  const btn=document.getElementById('btn-submit');
+  btn.disabled=true;btn.innerHTML='<span class="spinner"></span> Submitting…';
+  if(!navigator.onLine){await queueOffline(btn);return;}
+  try{
+    const urls=await uploadPhotos();
+    await db.collection('reports').doc(reportId).set(buildData(urls));
+    clearDraft();
+    showSuccess(reportId);
+  }catch(e){showToast('Submission failed: '+(e.message||'Unknown error'));btn.disabled=false;btn.innerHTML='<span>🚀</span> Submit Accident Report';}
+}
+async function uploadPhotos(){
+  if(!photos.length)return[];
+  const up=document.getElementById('upload-progress'),bar=document.getElementById('prog-bar'),st=document.getElementById('upload-status');
+  up.classList.add('visible');
+  const urls=[];
+  for(let i=0;i<photos.length;i++){
+    st.textContent=`Uploading photo ${i+1} of ${photos.length}…`;
+    bar.style.width=`${(i/photos.length)*100}%`;
+    const ref=storage.ref(`reports/${reportId}/${Date.now()}_${i}.jpg`);
+    await ref.put(photos[i].file);urls.push(await ref.getDownloadURL());
+  }
+  bar.style.width='100%';st.textContent='Upload complete!';
+  setTimeout(()=>up.classList.remove('visible'),1500);return urls;
+}
+function showSuccess(id){
+  document.getElementById('success-report-id').textContent=id;
+  document.getElementById('success-title').textContent='Report Submitted!';
+  document.getElementById('success-msg').textContent='Your accident report is now live on the HSE Manager Dashboard.';
+  document.getElementById('screen-success').style.background='linear-gradient(150deg,#064E3B 0%,#0A7F49 50%,#17A05D 100%)';
+  showScreen('success');window.scrollTo(0,0);
+}
+function startNewReport(){
+  reportId=genId();document.getElementById('display-report-id').textContent=reportId;
+  photos=[];renderPhotos();clearSignature();setDefaultDateTime();
+  ['location','department','description','immediate-cause','root-cause','injured-name','employee-id','job-title','years-exp','first-aid-details','hospital-name','witnesses'].forEach(id=>{const el=document.getElementById(id);if(el)el.value='';});
+  document.querySelectorAll('input[type=radio]').forEach(r=>r.checked=false);
+  ['first-aid','medical-treatment'].forEach(id=>document.getElementById(id).checked=false);
+  toggleFirstAid();toggleMedical();
+  document.getElementById('btn-submit').disabled=false;
+  document.getElementById('btn-submit').innerHTML='<span>🚀</span> Submit Accident Report';
+  showScreen('form');window.scrollTo(0,0);
+}
+async function queueOffline(btn){
+  try{
+    const q=JSON.parse(localStorage.getItem('hse_offline_queue')||'[]');
+    const n=document.getElementById('officer-name').value.trim();localStorage.setItem('hse_officer_name',n);
+    q.push({reportId,reportData:{id:reportId,date:document.getElementById('accident-date').value,time:document.getElementById('accident-time').value,location:document.getElementById('location').value.trim(),department:document.getElementById('department').value.trim(),accidentType:document.querySelector('input[name="accidentType"]:checked')?.value||'',severity:document.querySelector('input[name="severity"]:checked')?.value||'',description:document.getElementById('description').value.trim(),immediateCause:document.getElementById('immediate-cause').value.trim(),rootCause:document.getElementById('root-cause').value.trim(),injuredName:document.getElementById('injured-name').value.trim(),employeeId:document.getElementById('employee-id').value.trim(),jobTitle:document.getElementById('job-title').value.trim(),yearsExperience:document.getElementById('years-exp').value.trim(),firstAidGiven:document.getElementById('first-aid').checked,firstAidDetails:document.getElementById('first-aid-details').value.trim(),medicalTreatment:document.getElementById('medical-treatment').checked,hospitalName:document.getElementById('hospital-name').value.trim(),witnesses:document.getElementById('witnesses').value.trim(),signature:signaturePad.toDataURL('image/png'),officerName:n,officerEmail:currentUser.email,officerUid:currentUser.uid,status:'open',managerComment:'',assignedTo:'',reviewedAt:null,reviewedBy:''},photoDataUrls:photos.map(p=>p.dataUrl),queuedAt:new Date().toISOString()});
+    localStorage.setItem('hse_offline_queue',JSON.stringify(q));
+    document.getElementById('success-report-id').textContent=reportId;
+    document.getElementById('success-title').textContent='Saved Offline!';
+    document.getElementById('success-msg').textContent='Report saved to this device and will submit automatically when you reconnect to the internet.';
+    document.getElementById('screen-success').style.background='linear-gradient(150deg,#78350F 0%,#D97706 100%)';
+    showScreen('success');
+  }catch(e){showToast('Could not save report.');btn.disabled=false;btn.innerHTML='<span>🚀</span> Submit Accident Report';}
+}
+function monitorOnlineStatus(){
+  const b=document.getElementById('offline-banner');
+  const u=()=>{if(navigator.onLine){b.classList.remove('visible');processQueue();}else b.classList.add('visible');};
+  window.addEventListener('online',u);window.addEventListener('offline',u);u();
+}
+async function processQueue(){
+  if(!window.db||!window.storage||!auth?.currentUser)return;
+  let q;try{q=JSON.parse(localStorage.getItem('hse_offline_queue')||'[]');}catch{return;}
+  if(!q.length)return;
+  const rem=[];
+  for(const item of q){
+    try{
+      const urls=[];
+      for(let i=0;i<item.photoDataUrls.length;i++){
+        const b=dlob(item.photoDataUrls[i]);const ref=storage.ref(`reports/${item.reportId}/${Date.now()}_${i}.jpg`);
+        await ref.put(b);urls.push(await ref.getDownloadURL());
+      }
+      await db.collection('reports').doc(item.reportId).set({...item.reportData,photos:urls,createdAt:firebase.firestore.FieldValue.serverTimestamp(),updatedAt:firebase.firestore.FieldValue.serverTimestamp()});
+    }catch{rem.push(item);}
+  }
+  const done=q.length-rem.length;if(done>0)showToast(`${done} offline report(s) submitted!`);
+  localStorage.setItem('hse_offline_queue',JSON.stringify(rem));
+}
+function dlob(d){const p=d.split(','),m=p[0].match(/:(.*?);/)[1],b=atob(p[1]),a=new Uint8Array(b.length);for(let i=0;i<b.length;i++)a[i]=b.charCodeAt(i);return new Blob([a],{type:m});}
+function showErr(el,m){el.textContent=m;el.classList.add('visible');}
+let _tt;
+function showToast(m){const t=document.getElementById('toast');t.textContent=m;t.classList.add('show');clearTimeout(_tt);_tt=setTimeout(()=>t.classList.remove('show'),3500);}
+
+// ── Auto-save draft ───────────────────────────────────────
+function saveDraft(){
+  try{
+    const d={date:document.getElementById('accident-date').value,time:document.getElementById('accident-time').value,location:document.getElementById('location').value,department:document.getElementById('department').value,accidentType:document.querySelector('input[name="accidentType"]:checked')?.value||'',severity:document.querySelector('input[name="severity"]:checked')?.value||'',description:document.getElementById('description').value,immediateCause:document.getElementById('immediate-cause').value,rootCause:document.getElementById('root-cause').value,injuredName:document.getElementById('injured-name').value,employeeId:document.getElementById('employee-id').value,jobTitle:document.getElementById('job-title').value,yearsExperience:document.getElementById('years-exp').value,firstAidGiven:document.getElementById('first-aid').checked,firstAidDetails:document.getElementById('first-aid-details').value,medicalTreatment:document.getElementById('medical-treatment').checked,hospitalName:document.getElementById('hospital-name').value,witnesses:document.getElementById('witnesses').value,officerName:document.getElementById('officer-name').value};
+    if(d.location||d.description||d.injuredName){localStorage.setItem('hse_draft',JSON.stringify(d));}
+  }catch(e){}
+}
+function restoreDraft(){
+  try{
+    const raw=localStorage.getItem('hse_draft');if(!raw)return;
+    const d=JSON.parse(raw);
+    const set=(id,v)=>{const el=document.getElementById(id);if(el&&v)el.value=v;};
+    set('accident-date',d.date);set('accident-time',d.time);set('location',d.location);set('department',d.department);set('description',d.description);set('immediate-cause',d.immediateCause);set('root-cause',d.rootCause);set('injured-name',d.injuredName);set('employee-id',d.employeeId);set('job-title',d.jobTitle);set('years-exp',d.yearsExperience);set('first-aid-details',d.firstAidDetails);set('hospital-name',d.hospitalName);set('witnesses',d.witnesses);set('officer-name',d.officerName);
+    if(d.accidentType){const r=document.querySelector(`input[name="accidentType"][value="${d.accidentType}"]`);if(r)r.checked=true;}
+    if(d.severity){const r=document.querySelector(`input[name="severity"][value="${d.severity}"]`);if(r)r.checked=true;}
+    if(d.firstAidGiven){document.getElementById('first-aid').checked=true;toggleFirstAid();}
+    if(d.medicalTreatment){document.getElementById('medical-treatment').checked=true;toggleMedical();}
+    if(d.location||d.description)showToast('Draft restored — your previous progress was saved');
+  }catch(e){localStorage.removeItem('hse_draft');}
+}
+function clearDraft(){localStorage.removeItem('hse_draft');}
+// Highlight invalid field red on validation failure
+function highlightField(id){
+  const el=document.getElementById(id);if(!el)return;
+  el.style.borderColor='var(--red)';el.style.boxShadow='0 0 0 3px rgba(220,38,38,.12)';
+  el.addEventListener('input',()=>{el.style.borderColor='';el.style.boxShadow='';},{once:true});
+}
+</script>
+</body>
+</html>
